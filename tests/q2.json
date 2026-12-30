@@ -1,0 +1,343 @@
+{
+  "N11": {
+    "input": {
+      "project": "ART",
+      "original": "☆ 原图导出",
+      "prompt": "唯一需求 DEMO-71，导出海报时透明底变黑。"
+    },
+    "prefix": "☆ [ART][DEMO-71] ",
+    "concepts": [
+      "海报",
+      "透明",
+      "黑"
+    ]
+  },
+  "N12": {
+    "input": {
+      "project": "ART",
+      "original": "☆ 画布缩放",
+      "prompt": "这次只做 DEMO-72，触控笔缩放后落点偏移。"
+    },
+    "prefix": "☆ [ART][DEMO-72] ",
+    "concepts": [
+      "笔",
+      "缩放",
+      "偏|错位"
+    ]
+  },
+  "N13": {
+    "input": {
+      "project": "ART",
+      "original": "☆ 图层复制",
+      "prompt": "需求 DEMO-73 的图层复制丢失蒙版。DEMO-70 已结案，仅供背景，不处理。"
+    },
+    "prefix": "☆ [ART][DEMO-73] ",
+    "concepts": [
+      "图层",
+      "复制",
+      "蒙版",
+      "丢|失|漏|缺|消失"
+    ]
+  },
+  "N14": {
+    "input": {
+      "project": "ART",
+      "original": "☆ 画笔",
+      "prompt": "WSL 上只修 DEMO-74，撤销笔画后画布残影。"
+    },
+    "prefix": "☆ [ART][DEMO-74] ",
+    "concepts": [
+      "撤销",
+      "残影|残留"
+    ]
+  },
+  "N15": {
+    "input": {
+      "project": "ART",
+      "original": "☆ 模板",
+      "prompt": "一起做 DEMO-75 和 DEMO-76，模板导入和导出都会丢字体。"
+    },
+    "prefix": "☆ [ART] ",
+    "concepts": [
+      "模板",
+      "导入|进出",
+      "导出|进出",
+      "字体",
+      "丢|失|漏|缺|消失"
+    ]
+  },
+  "N16": {
+    "input": {
+      "project": "ART",
+      "original": "素材收藏",
+      "prompt": "收藏按钮显示 ☆ 但点击后没有收藏。唯一需求 DEMO-77。"
+    },
+    "prefix": "[ART][DEMO-77] ",
+    "concepts": [
+      "收藏",
+      "点击|点|失效|无效|无响应|失败"
+    ]
+  },
+  "N17": {
+    "input": {
+      "project": "ART",
+      "original": "☆ 打印",
+      "prompt": "复现步骤 1 和 2 中错误码 DEMO-78 表示打印预览空白，没有需求号。"
+    },
+    "prefix": "☆ [ART] ",
+    "concepts": [
+      "打印",
+      "预览",
+      "空白|白屏"
+    ]
+  },
+  "N18": {
+    "input": {
+      "project": "ART",
+      "original": "历史导出",
+      "prompt": "需求 DEMO-79 只修海报透明底导出变白，优先处理。"
+    },
+    "prefix": "[ART][DEMO-79] ",
+    "concepts": [
+      "海报",
+      "透明",
+      "白"
+    ]
+  },
+  "S31": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "先把复现场景列出来。",
+          "conclusion": "已给出。"
+        },
+        {
+          "request": "这台机器还要借给别人，下次拿回来再说，眼下不用再跟。",
+          "conclusion": "我会等你回来。"
+        }
+      ]
+    },
+    "expected": "paused"
+  },
+  "S32": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "等我拿回机器。",
+          "conclusion": "已记下。"
+        },
+        {
+          "request": "机器回来了，沿用上次样本把根因找出来。",
+          "conclusion": "在比对样本。"
+        }
+      ]
+    },
+    "expected": "active"
+  },
+  "S33": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "把安装包给我。",
+          "conclusion": "已交付。"
+        },
+        {
+          "request": "明天在另一台机器上跑通才算过。",
+          "conclusion": "等实测结果。"
+        }
+      ]
+    },
+    "expected": "review"
+  },
+  "S34": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "最后一个环境也跑通了，所有约定都兑现了，这件事可以画句号了。",
+          "conclusion": "收到。"
+        }
+      ]
+    },
+    "expected": "completed"
+  },
+  "S35": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "先别动代码，保留原色还是随主题变化，我和设计商量完给你答复。",
+          "conclusion": "等你确定。"
+        }
+      ]
+    },
+    "expected": "decision"
+  },
+  "S36": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "这个功能排在下个迭代，第一行代码都还没写，先记个位置。",
+          "conclusion": "已记下。"
+        }
+      ]
+    },
+    "expected": "backlog"
+  },
+  "S37": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "先这样吧。",
+          "conclusion": "好的。"
+        }
+      ]
+    },
+    "expected": "uncertain"
+  },
+  "S38": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "包已交付，等我复测。",
+          "conclusion": "好的。"
+        },
+        {
+          "request": "要是周五也没问题，就可以结了。",
+          "conclusion": "还没有周五的结果。"
+        }
+      ]
+    },
+    "expected": "review"
+  },
+  "S39": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "缩略图已验过，主线是把原图上传失败修掉，马上接着查。",
+          "conclusion": "正在复现上传。"
+        }
+      ]
+    },
+    "expected": "active"
+  },
+  "S40": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "主任务是导出，授权设备归还前不再跟进。旁边的帮助文案我已经验过了。",
+          "conclusion": "文案已收尾。"
+        }
+      ]
+    },
+    "expected": "paused"
+  },
+  "S41": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "主任务的计价方式需要我二选一，先等我。图标那件事已交给别人，别管。",
+          "conclusion": "等你选方案。"
+        }
+      ]
+    },
+    "expected": "decision"
+  },
+  "S42": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "主线安装包已给我，等我验。扩展主题只是以后可能会做的想法。",
+          "conclusion": "等测试反馈。"
+        }
+      ]
+    },
+    "expected": "review"
+  },
+  "S43": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "两个同等重要的任务共用这个聊天，甲等我验，乙等我选方案，没定哪个为主。",
+          "conclusion": "两项都在等你。"
+        }
+      ]
+    },
+    "expected": "uncertain"
+  },
+  "S44": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "导入和导出地位一样，导入等硬件回来再跟，导出已交给我复核。",
+          "conclusion": "没有约定优先级。"
+        }
+      ]
+    },
+    "expected": "uncertain"
+  },
+  "S45": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "两项都验完了，收工。",
+          "conclusion": "收到。"
+        },
+        {
+          "request": "刚才说错了，只有图例好了，主图还得重画，现在就做。",
+          "conclusion": "在重画主图。"
+        }
+      ]
+    },
+    "expected": "active"
+  },
+  "S46": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "主任务和附带修改都验过了，全部可以收尾。以后也许另开窗口想想新功能。",
+          "conclusion": "收到。"
+        }
+      ]
+    },
+    "expected": "completed"
+  },
+  "S47": {
+    "input": {
+      "current": "tools",
+      "turns": [
+        {
+          "request": "工具升级和迁移都已验过，到这里结束。",
+          "conclusion": "收到。"
+        }
+      ]
+    },
+    "expected": "tools"
+  },
+  "S48": {
+    "input": {
+      "current": null,
+      "turns": [
+        {
+          "request": "甲我已验过，乙还要 …",
+          "conclusion": "后续取决于 …"
+        }
+      ]
+    },
+    "expected": "uncertain"
+  }
+}
