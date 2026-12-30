@@ -2,6 +2,8 @@
 
 为 Codex Desktop 的聊天起一个便于检索的名字，按任务进度整理侧边栏。v0.3.0 是默认手动调用的通用 Skill 内测版，支持 Windows 11，WSL2 为实验支持。仅依赖 Python 3.10+ 标准库和客户端已有的会话管理工具。
 
+[组内试用指南](docs/pilot.md) · [问题反馈](docs/feedback.md) · [质量回归与盲测](docs/quality.md)
+
 ## 快速开始
 
 1. 有仓库读取权限的成员克隆仓库，在根目录运行 `python -B install.py` 预览，确认后运行 `python -B install.py --apply`。WSL 用 python3。安装位置为 `~/.agents/skills/codex-session-manager`。遇到同名 Skill 或链接目录时停止，不覆盖。
@@ -47,6 +49,7 @@
 在仓库根目录执行以下命令。使用包含 v0.2.0 标签的完整 Git 克隆。测试使用模拟数据库和临时用户目录，不要求真实桌面数据。可选设置环境变量 `CSM_TEST_CLI=1` 并将 Codex 可执行文件加入当前进程 PATH，额外验证本地 prompt-input 对自动指令的加载和移除。
 
 ```sh
+python -X utf8 -B tests/quality.py check
 python -B tests/bootstrap.py
 python -B tests/profile.py
 python -B tests/first_management.py

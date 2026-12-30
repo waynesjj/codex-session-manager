@@ -1,0 +1,70 @@
+name: 试用反馈
+description: 用合成场景报告命名、分区、权限保护或兼容性问题
+title: "[试用] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        仅提供虚构示例。不要上传截图、聊天原文、分享链接、用户或项目标识、目录、数据库、配置、凭据和日志。疑似越权或泄露请停止试用，按已有私密渠道处理，不在这里披露细节。
+  - type: dropdown
+    id: category
+    attributes:
+      label: 问题类型
+      options:
+        - 命名质量
+        - 分区判断
+        - 自动触发
+        - 手动保护
+        - 安装或初始化
+        - 版本维护
+        - 客户端兼容
+        - 其他建议
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 当时模式
+      options: [preview, manual, auto, 未初始化或未知]
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: 环境
+      options: [Windows 11, WSL2, 其他]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Skill、Desktop、Python 版本
+      placeholder: 仅版本号，未知填未知
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 虚构复现步骤与出现次数
+      description: 可直接使用回归集题号。说明是否置顶、历史、手改或长期用途。不要粘贴原话。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际差异
+      description: 使用虚构标题和通用分区代号，说明是否真的写入、能否恢复。
+    validations:
+      required: true
+  - type: input
+    id: diagnostic
+    attributes:
+      label: 诊断摘要（可选）
+      description: 仅填写 doctor 的检查项和状态，例如 desktop_schema 为 OperationalError。
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 提交前检查
+      options:
+        - label: 已检查标题与全部内容，只含合成案例和必要环境信息，无敏感信息或附件。
+          required: true
