@@ -85,7 +85,8 @@ def read(file):
             "wrong host or profile",
         )
         require(
-            data.get("schema") == 1 and data.get("mode") == "manual",
+            data.get("schema") == 1
+            and data.get("mode") in ("manual", "auto", "preview"),
             "unsupported configuration",
         )
     return data
@@ -295,6 +296,16 @@ def run():
     verify_home()
     cfg = read(state / "policy.json")
     args = sys.argv[1:]
+    if args == ["check", "--auto"]:
+        require(cfg["mode"] == "auto", "automatic mode disabled")
+        # A deleted or edited trigger must not authorize a stale chat.
+        from mode import plan, snapshot
+
+        require(not (home / "AGENTS.override.md").exists(), "global override present")
+        plan(cfg, "manual", snapshot(home / "AGENTS.md"))
+        args = ["check"]
+    if cfg["mode"] == "preview":
+        require(not args or args == ["check"], "preview only")
     adopting = bool(args and args[0] in ("adopt-plan", "adopt-confirm"))
     require(tid not in cfg["pinned"] + cfg["protected"], "protected")
     row = (
@@ -417,6 +428,7 @@ def run():
         title_locked = initial_title_locked(tid, source, name, current, rollout)
         section_locked = actual is not None
     result = dict(
+        mode=cfg["mode"],
         projects=cfg.get("projects", {}),
         title_locked=title_locked,
         section_locked=section_locked,
@@ -435,6 +447,11 @@ def run():
             ),
             token=first_token(tid, cfg, current, actual, flags),
         )
+    if cfg["mode"] == "preview":
+        result["preview"] = result.pop("actions", {})
+        result.pop("token", None)
+        result["actions"] = dict(rename=False, assign_section=False, record=False)
+        result["targets"] = {}
     return result
 
 

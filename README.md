@@ -1,6 +1,6 @@
 # Codex Session Manager
 
-为 Codex Desktop 的聊天起一个便于检索的名字，按任务进度整理侧边栏。v0.1.0 是手动调用的通用 Skill 预览版，支持 Windows 11，WSL2 为实验支持。仅依赖 Python 3.10+ 标准库和客户端已有的会话管理工具。
+为 Codex Desktop 的聊天起一个便于检索的名字，按任务进度整理侧边栏。v0.2.0 是默认手动调用的通用 Skill 内测版，支持 Windows 11，WSL2 为实验支持。仅依赖 Python 3.10+ 标准库和客户端已有的会话管理工具。
 
 ## 快速开始
 
@@ -9,7 +9,16 @@
 3. 输入 `$codex-session-manager 初始化九分区，复用已有同名分区，缺失的列出来让我确认`。确认后通过桌面接口创建缺失分区。初始化会校验分区映射、创建独立个人基准，不会重排分区。已存在的历史窗口默认跳过，初始化窗口本身也属于历史窗口。
 4. 另开一个有明确业务主题的聊天，输入 `$codex-session-manager 按当前任务命名并分区`。例如 `[APP] 商品搜索结果去重`。对未分区的历史窗口，可明确要求「接管当前聊天并规范重命名」。
 
-安装不修改全局 AGENTS.md，不包含自动触发配置，不需后台进程。安装脚本只复制 Skill 文件。禁止同时安装同名插件和独立 Skill。插件市场清单、自动升级与完整图形化初始化留待后续版本。
+安装不修改全局 AGENTS.md。无需后台进程。仅在用户明确授权启用自动模式时写入个人指令块。详见[三种模式与回退](docs/operations.md#模式切换)。
+
+| 调用示例 | 结果 |
+|---|---|
+| `$codex-session-manager 切换到预览模式` | preview，仅给建议 |
+| `$codex-session-manager 切换到手动模式` | manual，默认，明确要求后执行 |
+| `$codex-session-manager 开启自动模式，允许追加个人会话管理指令块` | auto，在新聊天首次明确任务与阶段变化时尝试管理当前窗口 |
+| `$codex-session-manager 关闭自动模式并移除专属指令块，恢复手动` | 保留其余指令、分区、标题和管理记录 |
+
+安装脚本只复制 Skill 文件。禁止同时安装同名插件和独立 Skill。插件市场清单、自动升级与完整图形化初始化留待后续版本。
 
 ## 分区和保护
 
@@ -33,10 +42,11 @@
 
 ## 开发验证
 
-在仓库根目录执行以下命令。用临时模拟库验证，不要求真实桌面数据。
+在仓库根目录执行以下命令。测试使用模拟数据库和临时用户目录，不要求真实桌面数据。可选设置环境变量 `CSM_TEST_CLI=1` 并将 Codex 可执行文件加入当前进程 PATH，额外验证本地 prompt-input 对自动指令的加载和移除。
 
 ```sh
 python -B tests/bootstrap.py
+python -B tests/profile.py
 python -B tests/first_management.py
 python -B tests/first_management.py --wsl
 ```

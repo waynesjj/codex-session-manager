@@ -29,6 +29,7 @@ def inspect(record=None):
     verify_home()
     state = home / "codex-session-manager"
     cfg = read(state / "policy.json")
+    require(not record or cfg["mode"] != "preview", "preview only")
     blocked = set(cfg["protected"] + cfg["pinned"])
     conn = db("state_5.sqlite")
     query = """SELECT id, name, title, thread_section_id FROM threads WHERE archived=0
@@ -105,22 +106,42 @@ def inspect(record=None):
             temp = f.with_suffix("." + uuid.uuid4().hex + ".tmp")
             with temp.open("x", encoding="utf-8") as out:
                 json.dump([prior[0], after] + prior[2:], out, ensure_ascii=False)
+            if (
+                read(state / "policy.json") != cfg
+                or (read(f) if f.exists() else cfg["managed"].get(tid)) != prior
+            ):
+                temp.unlink()
+                raise ValueError("stale policy or record")
             temp.replace(f)
             return {"recorded": True}
         if actual == prior[1]:
             candidates.append(dict(id=tid, title=display, section=actual, token=stamp))
     require(not record, "ineligible")
+    if cfg["mode"] == "preview":
+        for candidate in candidates:
+            candidate.pop("token", None)
     return {
-        "targets": {k: v[0] for k, v in cfg["sections"].items() if k in tasks},
+        "mode": cfg["mode"],
+        "targets": {}
+        if cfg["mode"] == "preview"
+        else {k: v[0] for k, v in cfg["sections"].items() if k in tasks},
         "candidates": candidates,
         "unmanaged": unmanaged,
     }
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    require(
-        args == ["plan"] or (len(args) == 5 and args[0] == "record"),
-        "plan | record ID FROM TO TOKEN",
-    )
-    print(json.dumps(report(inspect(args[1:])), ensure_ascii=False))
+    try:
+        args = sys.argv[1:]
+        require(
+            args == ["plan"] or (len(args) == 5 and args[0] == "record"),
+            "plan | record ID FROM TO TOKEN",
+        )
+        print(json.dumps(report(inspect(args[1:])), ensure_ascii=False))
+    except Exception as exc:
+        print(
+            json.dumps(
+                {"error": str(exc) if type(exc) is ValueError else type(exc).__name__}
+            )
+        )
+        sys.exit(1)

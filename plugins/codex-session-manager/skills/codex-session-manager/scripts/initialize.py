@@ -17,8 +17,32 @@ def labels():
     return api.read(api.root / "templates/sections.json")
 
 
+def plan_sections(entries):
+    api.require(isinstance(entries, list), "expected section array")
+    names = labels().values()
+    found = {}
+    for row in entries:
+        api.require(isinstance(row, dict), "expected object")
+        label = row.get("name")
+        if label not in names:
+            continue
+        sid = row.get("sectionId")
+        api.require(
+            isinstance(sid, str)
+            and sid.strip()
+            and sid not in ("pinned", "chats", "projects", "agents"),
+            "invalid ID",
+        )
+        api.require(
+            label not in found and sid not in found.values(), "ambiguous section"
+        )
+        found[label] = sid
+    return {"reuse": found, "missing": [n for n in names if n not in found]}
+
+
 def build(entries, projects, since):
-    api.require(isinstance(entries, list), "expected list of sectionId/name pairs")
+    plan = plan_sections(entries)
+    api.require(not plan["missing"], "missing required sections")
     api.require(
         isinstance(projects, dict)
         and all(
@@ -30,17 +54,7 @@ def build(entries, projects, since):
         ),
         "invalid project mapping",
     )
-    sections = {}
-    for key, name in labels().items():
-        ids = [row["sectionId"] for row in entries if row["name"] == name]
-        api.require(
-            len(ids) == 1 and isinstance(ids[0], str) and ids[0].strip(),
-            "missing or ambiguous section: " + key,
-        )
-        sections[key] = [ids[0], name]
-    api.require(
-        len({v[0] for v in sections.values()}) == len(sections), "duplicate section id"
-    )
+    sections = {key: [plan["reuse"][name], name] for key, name in labels().items()}
     return dict(
         schema=1,
         hostId=api.host_id,
@@ -106,7 +120,24 @@ def main():
         "--apply", action="store_true", help="read section list from stdin"
     )
     parser.add_argument("--projects", type=Path)
+    parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
+    if args.plan:
+        api.require(not args.apply, "choose plan or apply")
+        validate_schema()
+        plan = plan_sections(json.load(sys.stdin))
+        target = api.state / "policy.json"
+        if target.exists():
+            existing = api.read(target)
+            api.require(
+                all(
+                    plan["reuse"].get(name) == sid
+                    for sid, name in existing["sections"].values()
+                ),
+                "existing mapping differs; no creation",
+            )
+        print(json.dumps(plan, ensure_ascii=False))
+        return
     if args.apply:
         status = setup(
             json.load(sys.stdin), api.read(args.projects) if args.projects else {}

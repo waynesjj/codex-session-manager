@@ -1,6 +1,6 @@
 interface:
   display_name: "Codex Session Manager"
-  short_description: "手动整理个人桌面聊天，按项目命名并保护已有标题和分区"
+  short_description: "按需管理个人桌面聊天，按项目命名并保护已有标题和分区"
   default_prompt: "使用 $codex-session-manager 只读检查当前环境。"
 policy:
   allow_implicit_invocation: false
