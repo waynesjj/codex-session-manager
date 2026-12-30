@@ -11,13 +11,13 @@ https://github.com/waynesjj/codex-session-manager
 帮我安装并启用这个工具
 ```
 
-需要 GitHub 私有仓库读取权限、本机 Git 和 Python 3.10+。Codex 会先检查环境，再安装和核对分区。首次启用时，请核对它列出的缺失分区和个人全局指令变更，**同意后回复一次确认**即可继续。客户端可能另行请求网络或目录写入权限。不要在聊天中发送密码或令牌。
+准备好本机 Git 和 Python 3.10+。公开仓库可通过 HTTPS 直接克隆，无需申请协作者权限。Codex 会先检查环境，再安装和核对分区。首次启用时，请核对它列出的缺失分区和个人全局指令变更，**同意后回复一次确认**即可继续。客户端可能另行请求网络或目录写入权限。不要在聊天中发送密码或令牌。
 
 **安装后新开聊天试用**，例如发送「商品列表翻到第二页会重复显示上一页的商品，帮我定位原因。」观察标题是否体现商品翻页重复、聊天是否进入「◐ 正在推进」。安装聊天和历史聊天默认保留原样。项目简称可以以后再配。
 
 **想关闭自动管理**，发送 `$codex-session-manager 关闭自动模式，允许移除专属指令块并恢复手动模式`。其他个人指令和已有聊天保持不变。
 
-[组内试用指南](docs/pilot.md) · [问题反馈](docs/feedback.md) · [质量回归与盲测](docs/quality.md)
+[首次使用与验收指南](docs/pilot.md) · [问题反馈](docs/feedback.md) · [质量回归与盲测](docs/quality.md)
 
 ## 给 Codex 的安装与启用流程
 
@@ -26,7 +26,7 @@ https://github.com/waynesjj/codex-session-manager
 ### 1. 检查环境并获取固定版本
 
 - 核实当前个人配置目录（`CODEX_HOME` 或 `~/.codex`）、目标主机和桌面工具。需要 `codex_app.list_threads`、`set_thread_title`、`move_thread_to_sidebar_section`。只有补建分区时才需要 `create_sidebar_section`。独立 CLI 不能完成桌面初始化。
-- 检查 Git、Python 3.10+ 和私库读取权限。若无法读取，请用户通过正常的 GitHub 登录或仓库授权解决。不要索取凭据。不要改动其他账户、受管配置、业务项目或其他主机。
+- 检查 Git、Python 3.10+ 和公开仓库的 HTTPS 连接。若无法读取，先核对地址与网络连接。不要索取凭据。不要改动其他账户、受管配置、业务项目或其他主机。
 - **只保留一份源码，安装固定使用 v0.3.1。** 如果为阅读 README 已经克隆了本仓库，直接复用那一份，跳过下面的 clone。先读完并记住本页后续步骤，切到标签后本地 README 会变成旧版。需要重读时可用切换前记下的默认分支提交执行 `git show <提交>:README.md`。
 - 仅当通过网页等方式读取本页且没有本地副本时，在业务项目外的空闲个人工具目录执行一次：
 
@@ -154,4 +154,4 @@ python -B tests/first_management.py
 python -B tests/first_management.py --wsl
 ```
 
-[版本记录](CHANGELOG.md) · 私有预览，未经许可请勿再分发。
+[版本记录](CHANGELOG.md) · 未经许可请勿再分发。
