@@ -1,0 +1,11 @@
+{
+  "active": "◐ 正在推进",
+  "decision": "◇ 待决策",
+  "review": "◎ 待验收与发布",
+  "backlog": "○ 待启动",
+  "paused": "⊖ 已搁置",
+  "completed": "✓ 已完成",
+  "reference": "≡ 工程规范与技术参考",
+  "tools": "⚙︎ 开发工具",
+  "learn": "∞ 长期学习"
+}
