@@ -26,3 +26,4 @@ jobs:
       - run: python -X utf8 -B tests/profile.py -v
       - run: python -X utf8 -B tests/quality.py check
       - run: python -X utf8 -B tests/q2.py check
+      - run: python -X utf8 -B tests/test_direction.py
