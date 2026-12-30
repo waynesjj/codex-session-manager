@@ -80,6 +80,13 @@ class Profile(unittest.TestCase):
         return json.loads(proc.stdout)
 
     def sync(self, rows):
+        with closing(sqlite3.connect(self.home / "state_5.sqlite")) as conn:
+            conn.execute("delete from thread_sections")
+            conn.executemany(
+                "insert into thread_sections values(?,?)",
+                [(str(i), row["name"]) for i, row in enumerate(rows)],
+            )
+            conn.commit()
         with closing(sqlite3.connect(self.home / ".codex-global-state.sqlite")) as db:
             db.execute(
                 "create table if not exists settings(key text primary key,value)"
@@ -245,6 +252,119 @@ with patch.object(mode,"replace",fail):
         (self.home / "AGENTS.override.md").touch()
         self.invoke("mode.py", "auto", "--apply", fail=True)
         self.assertFalse(self.agents.exists())
+
+    def test_doctor(self):
+        self.assertEqual(self.invoke("doctor.py")["checks"]["policy"], "initialize")
+        self.initialize()
+        self.assertEqual(self.invoke("doctor.py")["checks"]["sections"], "ok")
+        with closing(sqlite3.connect(self.home / "state_5.sqlite")) as conn:
+            conn.execute("alter table threads rename column name to other")
+        result = self.invoke("doctor.py", fail=True)
+        self.assertEqual(result["checks"]["desktop_schema"], "OperationalError")
+        self.assertNotIn(str(self.user), json.dumps(result))
+
+    def test_recent(self):
+        self.initialize()
+        tid = str(uuid.uuid4())
+        path = self.home / "sessions" / (tid + ".jsonl")
+        path.parent.mkdir()
+
+        def event(kind, **kw):
+            return (
+                json.dumps(dict(type="event_msg", payload=dict(type=kind, **kw))) + "\n"
+            )
+
+        data = ""
+        for i in range(3):
+            data += (
+                event("task_started", turn_id=str(i))
+                + event("user_message", message="request" + str(i))
+                + event("tool_output", message="private")
+                + event(
+                    "task_complete",
+                    turn_id=str(i),
+                    last_agent_message="answer token=example",
+                )
+            )
+        path.write_text(data)
+        with closing(sqlite3.connect(self.home / "state_5.sqlite")) as conn:
+            conn.execute(
+                "insert into threads values(?,null,'demo',9999999999999,'0','demo','user',?,0,0,null,'Codex Desktop')",
+                (tid, str(path)),
+            )
+            conn.commit()
+        cmd = ["organize.py", "recent", "--allow-content", tid]
+        self.invoke(*cmd, fail=True)
+        record = self.policy.parent / (tid + ".json")
+        record.write_text(json.dumps(["demo", "active"]))
+        self.invoke("organize.py", "recent", tid, fail=True)
+        self.assertNotIn("request1", str(self.invoke("organize.py", "plan")))
+        res = self.invoke(*cmd)
+        self.assertEqual(
+            [x["request"] for x in res["untrusted"]["turns"]], ["request1", "request2"]
+        )
+        for term in ["private", "example", "request0"]:
+            self.assertNotIn(term, str(res))
+        path.write_text(data + event("task_started", turn_id="3"))
+        self.assertEqual(self.invoke(*cmd)["status"], "uncertain")
+        path.write_text(data)
+        path.write_text(data + "corrupt\n")
+        self.assertEqual(self.invoke(*cmd)["status"], "uncertain")
+        path.write_text(data + event("turn_aborted"))
+        self.assertEqual(self.invoke(*cmd)["status"], "uncertain")
+        path.write_text(data)
+        outside = self.home / path.name
+        path.rename(outside)
+        os.link(outside, path)
+        self.assertEqual(self.invoke(*cmd)["status"], "uncertain")
+        record.write_text(json.dumps(["demo", "active", dict(section_locked=True)]))
+        self.invoke(*cmd, fail=True)
+        record.write_text(json.dumps(["demo", "active"]))
+        cfg = json.loads(self.policy.read_bytes())
+        cfg["protected"] = [tid]
+        self.policy.write_text(json.dumps(cfg))
+        self.invoke(*cmd, fail=True)
+
+    def test_maintenance(self):
+        self.initialize()
+        installer = REPO / "install.py"
+        original = self.policy.read_bytes()
+        marker = self.skills / "scripts/doctor.py"
+        # Reconstruct the previous release from tracked blobs in the local tag.
+        self.skills.rename(self.user / "fresh")
+        prefix = self.skills.name
+        tree = f"v0.2.0:plugins/{prefix}/skills/{prefix}"
+
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=REPO)
+
+        for rel in git("ls-tree", "-r", "--name-only", tree).decode().splitlines():
+            target = self.skills / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(git("show", tree + "/" + rel))
+        self.invoke(installer, "upgrade")
+        self.assertFalse(marker.exists())
+        self.invoke(installer, "upgrade", "--apply")
+        self.assertTrue(marker.exists())
+        self.invoke(installer, "rollback", "--apply")
+        self.assertFalse(marker.exists())
+        self.assertEqual(original, self.policy.read_bytes())
+        self.invoke(installer, "upgrade", "--apply")
+        saved = marker.read_bytes()
+        marker.write_bytes(b"user change")
+        self.invoke(installer, "uninstall", "--apply", fail=True)
+        self.assertEqual(marker.read_bytes(), b"user change")
+        marker.write_bytes(saved)
+        self.agents.write_bytes(b"original")
+        self.invoke("mode.py", "auto", "--apply")
+        self.invoke(installer, "uninstall")
+        self.assertIn(b"guard.py", self.agents.read_bytes())
+        self.invoke(installer, "uninstall", "--apply")
+        self.assertFalse(self.skills.exists())
+        self.assertEqual(self.agents.read_bytes(), b"original")
+        self.invoke(installer, "rollback", "--apply")
+        self.assertEqual(self.invoke("mode.py")["mode"], "manual")
+        self.assertTrue(marker.exists())
 
 
 if __name__ == "__main__":

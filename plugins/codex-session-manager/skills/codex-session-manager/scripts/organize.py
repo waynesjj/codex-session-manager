@@ -23,7 +23,7 @@ from guard import (
 tasks = set("active decision review backlog paused completed".split())
 
 
-def inspect(record=None):
+def inspect(record=None, recent=None):
     current = os.environ.get("CODEX_THREAD_ID", "")
     require(str(uuid.UUID(current)) == current, "invalid session")
     verify_home()
@@ -47,7 +47,12 @@ def inspect(record=None):
     candidates = []
     unmanaged = []
     for tid, name, title, section in conn.execute(query):
-        if tid in blocked or tid == current or (record and tid != record[0]):
+        if (
+            tid in blocked
+            or tid == current
+            or (recent and tid != recent)
+            or (record and tid != record[0])
+        ):
             continue
         if not re.fullmatch("[a-f0-9-]{36}", tid):
             continue
@@ -117,6 +122,19 @@ def inspect(record=None):
         if actual == prior[1]:
             candidates.append(dict(id=tid, title=display, section=actual, token=stamp))
     require(not record, "ineligible")
+    if recent:
+        from recent import extract
+
+        require(len(candidates) == 1, "ineligible")
+        (path,) = conn.execute(
+            "SELECT rollout_path FROM threads WHERE id=?", (recent,)
+        ).fetchone()
+        try:
+            evidence = extract(recent, path)
+        except Exception:
+            return {"id": recent, "status": "uncertain"}
+        return dict(id=recent, mode=cfg["mode"], untrusted=evidence)
+
     if cfg["mode"] == "preview":
         for candidate in candidates:
             candidate.pop("token", None)
@@ -134,10 +152,21 @@ if __name__ == "__main__":
     try:
         args = sys.argv[1:]
         require(
-            args == ["plan"] or (len(args) == 5 and args[0] == "record"),
-            "plan | record ID FROM TO TOKEN",
+            args == ["plan"]
+            or (len(args) == 3 and args[:2] == ["recent", "--allow-content"])
+            or (len(args) == 5 and args[0] == "record"),
+            "plan | recent --allow-content ID | record ID FROM TO TOKEN",
         )
-        print(json.dumps(report(inspect(args[1:])), ensure_ascii=False))
+        print(
+            json.dumps(
+                report(
+                    inspect(recent=args[2])
+                    if args[0] == "recent"
+                    else inspect(args[1:])
+                ),
+                ensure_ascii=False,
+            )
+        )
     except Exception as exc:
         print(
             json.dumps(
