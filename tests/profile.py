@@ -326,6 +326,12 @@ with patch.object(mode,"replace",fail):
         self.invoke(*cmd, fail=True)
 
     def test_maintenance(self):
+        self.upgrade_from("v0.2.0")
+
+    def test_patch_upgrade(self):
+        self.upgrade_from("v0.3.0")
+
+    def upgrade_from(self, version):
         self.initialize()
         installer = REPO / "install.py"
         original = self.policy.read_bytes()
@@ -333,7 +339,7 @@ with patch.object(mode,"replace",fail):
         # Reconstruct the previous release from tracked blobs in the local tag.
         self.skills.rename(self.user / "fresh")
         prefix = self.skills.name
-        tree = f"v0.2.0:plugins/{prefix}/skills/{prefix}"
+        tree = f"{version}:plugins/{prefix}/skills/{prefix}"
 
         def git(*args):
             return subprocess.check_output(["git", *args], cwd=REPO)
@@ -342,12 +348,16 @@ with patch.object(mode,"replace",fail):
             target = self.skills / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(git("show", tree + "/" + rel))
+        installed = self.skills / "SKILL.md"
+        old = installed.read_bytes()
+        new = (self.user / "fresh/SKILL.md").read_bytes()
+        self.assertNotEqual(old, new)
         self.invoke(installer, "upgrade")
-        self.assertFalse(marker.exists())
+        self.assertEqual(installed.read_bytes(), old)
         self.invoke(installer, "upgrade", "--apply")
-        self.assertTrue(marker.exists())
+        self.assertEqual(installed.read_bytes(), new)
         self.invoke(installer, "rollback", "--apply")
-        self.assertFalse(marker.exists())
+        self.assertEqual(installed.read_bytes(), old)
         self.assertEqual(original, self.policy.read_bytes())
         self.invoke(installer, "upgrade", "--apply")
         saved = marker.read_bytes()
@@ -364,7 +374,7 @@ with patch.object(mode,"replace",fail):
         self.assertEqual(self.agents.read_bytes(), b"original")
         self.invoke(installer, "rollback", "--apply")
         self.assertEqual(self.invoke("mode.py")["mode"], "manual")
-        self.assertTrue(marker.exists())
+        self.assertEqual(installed.read_bytes(), new)
 
 
 if __name__ == "__main__":

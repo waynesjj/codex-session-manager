@@ -44,7 +44,7 @@ python -B scripts/mode.py manual --apply
 
 | 目的 | 预览 | 执行 |
 |---|---|---|
-| 从 0.2.0 升级 | `python -B install.py upgrade` | `python -B install.py upgrade --apply` |
+| 从 0.2.0 或 0.3.0 升级 | `python -B install.py upgrade` | `python -B install.py upgrade --apply` |
 | 恢复上次副本 | `python -B install.py rollback` | `python -B install.py rollback --apply` |
 | 卸载并保留状态 | `python -B install.py uninstall` | `python -B install.py uninstall --apply` |
 

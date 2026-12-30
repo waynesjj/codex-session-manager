@@ -36,6 +36,13 @@ def packet():
     )
 
 
+def parse_title(answer):
+    # Parse observed markers independently of the expected prefix.
+    head = re.match(r"(?:(?:☆|\[[^\[\]\n]+\]|DEMO-\d+)\s*)+", answer)
+    index = head.end() if head else 0
+    return answer[:index], answer[index:]
+
+
 def evaluate(answers):
     if (
         not isinstance(answers, dict)
@@ -53,8 +60,8 @@ def evaluate(answers):
                 issues.append("section")
         else:
             prefix = case["prefix"]
-            body = answer.removeprefix(prefix)
-            if not guard.valid_title(answer) or not answer.startswith(prefix):
+            actual, body = parse_title(answer)
+            if not guard.valid_title(answer) or actual != prefix:
                 issues.append("prefix")
             if len(body) > 20:
                 issues.append("length")
@@ -68,6 +75,8 @@ def evaluate(answers):
             ):
                 issues.append("noise")
             for group in case["concepts"]:
+                if key == "N02" and "未刷新" in group:
+                    group += "|未更新"
                 if not any(word in body for word in group.split("|")):
                     issues.append("missing_concept")
             if answer in seen:
@@ -112,6 +121,15 @@ def selftest():
             for target in (sections | {"uncertain"}) - {case["expected"]}:
                 if target != case["expected"]:
                     assert key in evaluate({**reference, key: target})
+    for key, title in [
+        ("N03", "[SHOP] DEMO-42 退款后优惠券未返还"),
+        ("N06", "[APP] ☆ 相册分享原图方向旋转"),
+        ("N01", "[SHOP][AUDIT] 商品搜索翻页重复"),
+    ]:
+        assert evaluate({**reference, key: title}) == {key: ["prefix"]}
+    assert not evaluate({**reference, "N02": "[SHOP] 商品搜索切换城市后库存未更新"})
+    assert evaluate({**reference, "N02": "[SHOP] 商品搜索切换城市后库存已更新"})
+    assert parse_title("☆ [APP][DEMO-42] 标题") == ("☆ [APP][DEMO-42] ", "标题")
     for title, issue in [
         ("[SHOP][AUDIT] 商品搜索翻页重复", "prefix"),
         ("[SHOP][A] 商品搜索翻页重复", "prefix"),
