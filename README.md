@@ -27,16 +27,29 @@ https://github.com/waynesjj/codex-session-manager
 
 - 核实当前个人配置目录（`CODEX_HOME` 或 `~/.codex`）、目标主机和桌面工具。需要 `codex_app.list_threads`、`set_thread_title`、`move_thread_to_sidebar_section`。只有补建分区时才需要 `create_sidebar_section`。独立 CLI 不能完成桌面初始化。
 - 检查 Git、Python 3.10+ 和私库读取权限。若无法读取，请用户通过正常的 GitHub 登录或仓库授权解决。不要索取凭据。不要改动其他账户、受管配置、业务项目或其他主机。
-- 保留本页流程，在业务仓库之外的个人工具目录获取发布标签。使用空闲路径，已有目录不覆盖。以下命令在选定的父目录执行，克隆后在仓库根目录操作。保留该副本便于以后卸载。
+- **只保留一份源码，安装固定使用 v0.3.1。** 如果为阅读 README 已经克隆了本仓库，直接复用那一份，跳过下面的 clone。先读完并记住本页后续步骤，切到标签后本地 README 会变成旧版。需要重读时可用切换前记下的默认分支提交执行 `git show <提交>:README.md`。
+- 仅当通过网页等方式读取本页且没有本地副本时，在业务项目外的空闲个人工具目录执行一次：
 
 ```sh
-git clone --branch v0.3.1 --single-branch https://github.com/waynesjj/codex-session-manager.git codex-session-manager-v0.3.1
-cd codex-session-manager-v0.3.1
-git rev-parse HEAD
-git status --porcelain
+git clone --branch v0.3.1 --single-branch https://github.com/waynesjj/codex-session-manager.git codex-session-manager
 ```
 
-核对提交为 `bd639d3b203074f051e3fea76bc59df7d3739644`、工作区干净、`VERSION` 为 `0.3.1`。复用已有源码副本时也要核对来源。不对已有工作区执行重置、清理或强制切换。
+进入刚才选定的唯一仓库根目录。核对 origin 属于本页仓库，工作区干净，记录当前提交，再检查标签：
+
+```sh
+git remote get-url origin
+git status --porcelain
+git rev-parse HEAD
+git rev-parse --verify "refs/tags/v0.3.1^{commit}"
+```
+
+标签缺失时只在原目录运行 `git fetch origin tag v0.3.1` 并重新核验，不再克隆。标签必须指向 `bd639d3b203074f051e3fea76bc59df7d3739644`。如 HEAD 已是该提交，跳过切换。否则仅对本轮新克隆且干净的专用副本执行：
+
+```sh
+git switch --detach refs/tags/v0.3.1
+```
+
+再次核对 HEAD 与上述提交完全一致、工作区干净且 `VERSION` 为 `0.3.1` 后，再从此目录安装。遇到用户原有仓库需要切换版本时先征得同意。来源、标签或工作区异常时停止，不重置、清理、强制切换或另建副本。保留这份仓库供维护；下方安装的 Skill 运行文件应与源码分开。
 
 ### 2. 安装或续做
 
